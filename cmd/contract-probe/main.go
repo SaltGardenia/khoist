@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -18,14 +19,30 @@ import (
 
 // main exposes only private management endpoints and reports process failures without contract contents.
 func main() {
-	if err := run(os.Args[1:]); err != nil {
+	if err := run(os.Args[1:], os.Stdout); err != nil {
 		slog.Error("run contract probe", "error", err)
 		os.Exit(1)
 	}
 }
 
+const usage = `usage: contract-probe
+
+Checks that a published contract URL is reachable and serves readiness
+on port 8081. It takes no arguments. Configure it with environment
+variables:
+
+	CONTRACT_PROBE_URL          HTTPS URL of the contract to probe
+	CONTRACT_READINESS_ENABLED  true enables contract readiness checks
+`
+
 // run configures the default-off release flag and cancels active probes during shutdown.
-func run(args []string) error {
+func run(args []string, out io.Writer) error {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-help" || args[0] == "-h") {
+		if _, err := io.WriteString(out, usage); err != nil {
+			return errors.New("write contract-probe help")
+		}
+		return nil
+	}
 	if len(args) > 0 {
 		return errors.New("contract-probe takes no arguments")
 	}
