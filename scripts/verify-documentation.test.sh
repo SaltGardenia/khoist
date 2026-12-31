@@ -49,13 +49,13 @@ printf 200
 BASH
 chmod +x "$test_dir/bin/curl"
 
-# check <expected exit> <expected text> <expected calls> <outcome> <failures> <address ending>
+# check <expected exit> <expected text> <expected calls> <outcome> <failures> <address ending> [attempts] [delay]
 check() {
 	local status=0 output
 	: >"$test_dir/calls"
 	output=$(PATH="$test_dir/bin:$PATH" CALLS="$test_dir/calls" OUTCOME=$4 FAILURES=$5 ONLY=$6 \
 		SCHEMA="$here/../website/public/schemas/dataproduct-v1alpha1.json" \
-		DOCS_ATTEMPTS=3 DOCS_DELAY=0 bash "$here/verify-documentation.sh" 2>&1) || status=$?
+		DOCS_ATTEMPTS=${7-3} DOCS_DELAY=${8-0} bash "$here/verify-documentation.sh" 2>&1) || status=$?
 	if [[ $status != "$1" || $output != *"$2"* || $(wc -l <"$test_dir/calls") -ne $3 ]]; then
 		printf 'case %s: exit %s, %s calls\n%s\n' "$4" "$status" "$(wc -l <"$test_dir/calls")" "$output" >&2
 		exit 1
@@ -66,6 +66,13 @@ home=https://khoist.devantler.tech/
 guide=${home}start/installation/
 consumer=${home}guides/consume-a-product/
 schema=${home}schemas/dataproduct-v1alpha1.json
+check 2 'DOCS_ATTEMPTS must be a positive decimal integer' 0 dns 99 / 0
+check 2 'DOCS_ATTEMPTS must be a positive decimal integer' 0 none 0 / 1+2
+check 2 'DOCS_ATTEMPTS must be a positive decimal integer' 0 none 0 / 18446744073709551617
+check 2 'DOCS_DELAY must be a non-negative decimal number of seconds' 0 none 0 / 3 soon
+check 2 'DOCS_DELAY must be a non-negative decimal number of seconds' 0 none 0 / 3 -0.5
+check 1 "FAILED $home: DNS: the name can't be resolved (tried 8 times)" 25 dns 99 / 08 .0
+check 0 "OK $schema: DataProduct editor schema" 4 none 0 / '' ''
 check 0 "OK $schema: DataProduct editor schema" 4 none 0 /
 check 0 "OK $guide: Install the controller" 4 none 0 /
 check 0 "OK $consumer: Consume a product" 4 none 0 /

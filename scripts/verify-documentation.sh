@@ -14,6 +14,16 @@ address=${1:-https://khoist.devantler.tech}
 address=${address%/}
 attempts=${DOCS_ATTEMPTS:-10}
 delay=${DOCS_DELAY:-15}
+# Strip leading zeroes for decimal arithmetic and reject counts Bash cannot represent.
+attempts=${attempts#"${attempts%%[!0]*}"}
+if [[ ! $attempts =~ ^[1-9][0-9]*$ ]] || [[ $((attempts)) != "$attempts" ]]; then
+	echo 'DOCS_ATTEMPTS must be a positive decimal integer within Bash integer range.' >&2
+	exit 2
+fi
+if [[ ! $delay =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ ]]; then
+	echo 'DOCS_DELAY must be a non-negative decimal number of seconds.' >&2
+	exit 2
+fi
 website=$(cd "$(dirname "${BASH_SOURCE[0]}")/../website" && pwd)
 docs=$website/src/content/docs
 schema_path=/schemas/dataproduct-v1alpha1.json
