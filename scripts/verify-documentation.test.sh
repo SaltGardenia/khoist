@@ -88,4 +88,20 @@ check 1 "FAILED $schema: response: HTTP status 404 (tried 3 times)" 6 missing 99
 check 1 "FAILED $schema: content: the schema differs from the checked-out file (tried 3 times)" 6 wrong-schema 99 /dataproduct-v1alpha1.json
 check 1 "FAILED $schema: content: the schema differs from the checked-out file (tried 3 times)" 6 parked 99 /dataproduct-v1alpha1.json
 check 0 "OK $schema: DataProduct editor schema" 5 wrong-schema 4 /dataproduct-v1alpha1.json
+# A mistyped retry setting is reported before the first request.
+setting() {
+	local status=0 output
+	: >"$test_dir/calls"
+	output=$(PATH="$test_dir/bin:$PATH" CALLS="$test_dir/calls" OUTCOME=none FAILURES=0 ONLY=/ 		SCHEMA="$here/../website/public/schemas/dataproduct-v1alpha1.json" 		DOCS_ATTEMPTS=$1 DOCS_DELAY=$2 bash "$here/verify-documentation.sh" 2>&1) || status=$?
+	if [[ $status != 2 || $output != *"$3"* || -s "$test_dir/calls" ]]; then
+		printf 'setting %s/%s: exit %s, %s calls
+%s
+' "$1" "$2" "$status" 			"$(wc -l <"$test_dir/calls")" "$output" >&2
+		exit 1
+	fi
+}
+setting 0 15 DOCS_ATTEMPTS
+setting abc 15 DOCS_ATTEMPTS
+setting 3 xyz DOCS_DELAY
+setting 3 -1 DOCS_DELAY
 echo "documentation check: the published guides and schema handle success, rollout delay and failure"

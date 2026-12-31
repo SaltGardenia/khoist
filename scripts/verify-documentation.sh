@@ -14,6 +14,16 @@ address=${1:-https://khoist.devantler.tech}
 address=${address%/}
 attempts=${DOCS_ATTEMPTS:-10}
 delay=${DOCS_DELAY:-15}
+
+# A mistyped retry setting is reported before the first request.
+if [[ ! $attempts =~ ^[0-9]+$ ]] || ((10#$attempts < 1)); then
+	echo "DOCS_ATTEMPTS must be a positive whole number, not \"$attempts\"" >&2
+	exit 2
+fi
+if [[ ! $delay =~ ^[0-9]+$ ]]; then
+	echo "DOCS_DELAY must be a whole number of seconds, not \"$delay\"" >&2
+	exit 2
+fi
 website=$(cd "$(dirname "${BASH_SOURCE[0]}")/../website" && pwd)
 docs=$website/src/content/docs
 schema_path=/schemas/dataproduct-v1alpha1.json
