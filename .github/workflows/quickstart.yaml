@@ -67,6 +67,22 @@ jobs:
           path: ${{ runner.temp }}/khoist-quickstart-artifacts/
           if-no-files-found: error
 
+  mac-product-check:
+    name: Check a declaration on a Mac without Go
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *setup-go
+      - name: Build the download
+        working-directory: khoist
+        run: bash scripts/package-product-check.sh "$RUNNER_TEMP/khoist-product-check-artifacts"
+      - name: Follow the guide with the download
+        working-directory: khoist
+        run: bash scripts/product-check-archive.test.sh "$RUNNER_TEMP/khoist-product-check-artifacts"
+
   cluster-guides:
     name: Follow Install the controller and Publish an API
     runs-on: ubuntu-latest

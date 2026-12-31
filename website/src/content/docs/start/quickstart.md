@@ -12,6 +12,7 @@ You need Linux on amd64 or arm64, with Bash, curl, sed, tar, gzip and sha256sum.
 Keep port 18982 free for the registry.
 
 On another system, [run the example API from source](#run-the-example-api-from-source) instead.
+On a Mac with Apple Silicon, you can also [check a declaration without Go](/guides/check-declarations/#check-files-on-a-mac-without-go).
 
 ## Publish and query locally
 

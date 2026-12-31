@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Try the product-check download with the commands from the guide, then with a wrong declaration.
+# It runs with the Bash 3.2 of macOS.
+set -euo pipefail
+
+if [[ $# != 1 || ! -d $1 ]]; then
+	echo 'Usage: product-check-archive.test.sh <directory with the archive>' >&2
+	exit 2
+fi
+
+fail() {
+	printf 'product-check download: %s\n' "$*" >&2
+	exit 1
+}
+
+guide=$(cd -- "$(dirname -- "$0")/.." && pwd)/website/src/content/docs/guides/check-declarations.md
+PRODUCT_CHECK_ARTIFACTS=$(cd -- "$1" && pwd)
+export PRODUCT_CHECK_ARTIFACTS
+
+work=$(mktemp -d)
+trap 'rm -r -- "$work"' EXIT
+mkdir "$work/stubs" "$work/reader"
+awk '
+	/^## / { section = $0 }
+	/^```bash$/ { code = 1; next }
+	/^```$/ { code = 0 }
+	code && NF && section == "## Check files on a Mac without Go" { print }
+' "$guide" >"$work/steps"
+[[ $(grep -c . "$work/steps") == 5 ]] || fail 'the commands in the guide changed; check the sequence and results'
+
+cat >"$work/stubs/go" <<'SH'
+#!/usr/bin/env bash
+echo 'The download must not invoke Go.' >&2
+exit 1
+SH
+# Give the reader the tested archive. Otherwise a pull request could pass with the last release.
+cat >"$work/stubs/curl" <<'SH'
+#!/usr/bin/env bash
+release=https://github.com/devantler-tech/khoist/releases/latest/download/
+[[ $# == 2 && $* == "-fLO $release"* ]] || { echo 'unexpected download' >&2; exit 1; }
+exec cp -- "$PRODUCT_CHECK_ARTIFACTS/${2#"$release"}" .
+SH
+chmod +x "$work/stubs/go" "$work/stubs/curl"
+export PATH="$work/stubs:$PATH"
+
+cd "$work/reader"
+while IFS= read -r step; do
+	printf '+ %s\n' "$step"
+	bash -euc "$step" </dev/null
+done <"$work/steps" | tee "$work/output"
+grep -F 'Validated 1 product(s)' "$work/output" >/dev/null || fail 'the example was not validated'
+
+checker=khoist-product-check/product-check
+sed 's/protocol: OpenAPI/protocol: smoke signals/' khoist-product-check/harbour-product.yaml >wrong.yaml
+cmp -s khoist-product-check/harbour-product.yaml wrong.yaml && fail 'the wrong declaration equals the example'
+code=0
+PUBLISHER_PREFLIGHT_ENABLED=true "$checker" --file wrong.yaml >"$work/wrong" 2>&1 || code=$?
+[[ $code == 1 ]] || fail "a wrong declaration ended with $code instead of 1"
+grep -F 'protocol' "$work/wrong" >/dev/null || fail 'the finding does not name the wrong field'
+
+code=0
+"$checker" --file khoist-product-check/harbour-product.yaml >/dev/null 2>&1 || code=$?
+[[ $code != 0 ]] || fail 'the checker ran without its explicit switch'

@@ -20,6 +20,23 @@ The command is default-off. Set `PUBLISHER_PREFLIGHT_ENABLED=true` explicitly.
 For more than one file, repeat `--file`; this is useful when producers and their
 consumer are stored separately.
 
+## Check files on a Mac without Go
+
+On a Mac with Apple Silicon, download the checker with a small example. Your Mac needs no Go
+and no cluster. The first three commands download it and check that the file is intact:
+
+```bash
+curl -fLO https://github.com/devantler-tech/khoist/releases/latest/download/khoist-product-check-darwin-arm64.tar.gz
+curl -fLO https://github.com/devantler-tech/khoist/releases/latest/download/khoist-product-check-darwin-arm64.tar.gz.sha256
+shasum -a 256 --check khoist-product-check-darwin-arm64.tar.gz.sha256
+tar -xzf khoist-product-check-darwin-arm64.tar.gz
+PUBLISHER_PREFLIGHT_ENABLED=true ./khoist-product-check/product-check --file khoist-product-check/harbour-product.yaml
+```
+
+Expect `OK` behind the file name, then `Validated 1 product(s)`. Now change a value in the example,
+or name your own file. A mistake is shown with its line and field.
+To uninstall, delete the `khoist-product-check` folder and the two downloaded files.
+
 ## Check a composition
 
 The repository includes three products: two producers and a consumer with named inputs.

@@ -3,7 +3,9 @@
 The separate [First data product workflow](../.github/workflows/quickstart.yaml)
 runs the [quickstart](../website/src/content/docs/start/quickstart.md) on `main`,
 pull requests and merge groups. It uses the tested revision, publishes Harbour
-to a temporary registry and checks both station queries. It reports its own result.
+to a temporary registry and checks both station queries. On a Mac runner it also follows
+[Check files on a Mac without Go](../website/src/content/docs/guides/check-declarations.md)
+with the checker built from the same revision. It reports its own result.
 
 Pull requests that modify only the 23 reviewed, existing browser test files can
 use the browser profile. The classifier runs from the event's exact base commit
