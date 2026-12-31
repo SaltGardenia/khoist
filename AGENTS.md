@@ -177,6 +177,7 @@ go run sigs.k8s.io/controller-tools/cmd/controller-gen@v0.23.0 \
 cp config/crd/bases/data.devantler.tech_dataproducts.yaml \
   charts/data-product-controller/crds/data.devantler.tech_dataproducts.yaml
 cp config/crd/bases/data.devantler.tech_dataproducts.yaml deploy/data.devantler.tech_dataproducts.yaml
+UPDATE_EDITOR_SCHEMA=1 go test ./api/v1alpha1 -run EditorSchema
 cmp config/crd/bases/data.devantler.tech_dataproducts.yaml \
   charts/data-product-controller/crds/data.devantler.tech_dataproducts.yaml
 cmp config/crd/bases/data.devantler.tech_dataproducts.yaml deploy/data.devantler.tech_dataproducts.yaml

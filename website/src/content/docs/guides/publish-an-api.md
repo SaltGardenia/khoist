@@ -12,7 +12,8 @@ Download the [example declaration](/examples/harbour-product.yaml). Replace its
 `example.com` identities and URLs with values your team controls, and set the
 owner and contract version. Keep `metadata.namespace: products` for the commands
 below. If you choose another namespace, replace `products` in every command as
-well as in the declaration. The example URLs are placeholders.
+well as in the declaration. The example URLs are placeholders. The first line of the
+file lets [your editor suggest fields and mark mistakes](/guides/check-declarations/#get-help-while-you-write).
 
 ```yaml
 outputs:

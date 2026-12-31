@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://khoist.devantler.tech/schemas/dataproduct-v1alpha1.json
 apiVersion: data.devantler.tech/v1alpha1
 kind: DataProduct
 metadata:

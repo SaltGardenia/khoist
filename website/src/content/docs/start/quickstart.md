@@ -105,6 +105,8 @@ PUBLISHER_PREFLIGHT_ENABLED=true go run ./cmd/product-check --file website/publi
 Expect `Validated 1 product(s)`. The checker reads the declaration offline.
 Its example URLs are placeholders. Nothing is published by this check.
 
+Before you change the file, let [your editor suggest fields and mark mistakes](/guides/check-declarations/#get-help-while-you-write).
+
 ## Publish from source
 
 On Linux, you can also build the programs of the first example yourself. The first build

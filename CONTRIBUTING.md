@@ -170,8 +170,10 @@ go run sigs.k8s.io/controller-tools/cmd/controller-gen@v0.23.0 \
 cp config/crd/bases/data.devantler.tech_dataproducts.yaml \
   charts/data-product-controller/crds/data.devantler.tech_dataproducts.yaml
 cp config/crd/bases/data.devantler.tech_dataproducts.yaml deploy/data.devantler.tech_dataproducts.yaml
+UPDATE_EDITOR_SCHEMA=1 go test ./api/v1alpha1 -run EditorSchema
 ```
 
+The last command writes the schema that editors use, `website/public/schemas/dataproduct-v1alpha1.json`.
 Commit the regenerated files with the change. The three copies of the resource definition must be
 identical; `cmp` on any two of them prints nothing when they are.
 

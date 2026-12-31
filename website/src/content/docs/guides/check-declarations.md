@@ -7,6 +7,23 @@ description: Validate one or more product manifests locally before publishing.
 to check declarations and can produce public descriptor previews and dependency findings.
 It does not contact Kubernetes, follow links, read Secrets or apply resources.
 
+## Get help while you write
+
+An editor that uses the [YAML language server](https://github.com/redhat-developer/yaml-language-server)
+can suggest field names, explain them and mark a wrong value. In VS Code, install the
+[YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml). Then make this
+the first line of your file:
+
+```yaml
+# yaml-language-server: $schema=https://khoist.devantler.tech/schemas/dataproduct-v1alpha1.json
+```
+
+The [example declaration](/examples/harbour-product.yaml) already has the line. To see a suggestion,
+add an empty line under an output and ask for completions (`Ctrl+Space` in VS Code).
+
+The schema describes the fields of the newest DataProduct resource. It doesn't know the rules that span
+several fields, so run `product-check` as well before you publish.
+
 ## Check files
 
 From a source checkout:

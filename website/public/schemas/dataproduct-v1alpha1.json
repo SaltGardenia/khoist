@@ -1,0 +1,465 @@
+{
+  "$id": "https://khoist.devantler.tech/schemas/dataproduct-v1alpha1.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "DataProduct is the control-plane description of one independently operated data capability.",
+  "properties": {
+    "apiVersion": {
+      "const": "data.devantler.tech/v1alpha1"
+    },
+    "kind": {
+      "const": "DataProduct"
+    },
+    "metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "annotations": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "finalizers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "ownerReferences": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "spec": {
+      "additionalProperties": false,
+      "description": "DataProductSpec defines a self-describing and composable data product.",
+      "properties": {
+        "connector": {
+          "additionalProperties": false,
+          "description": "Connector optionally requires full current-generation workload availability.",
+          "properties": {
+            "adapter": {
+              "description": "Adapter selects a versioned workload-readiness contract.",
+              "enum": [
+                "deployment/v1"
+              ],
+              "type": "string"
+            },
+            "resourceRef": {
+              "additionalProperties": false,
+              "description": "ResourceRef identifies the workload without granting lifecycle ownership.",
+              "properties": {
+                "apiVersion": {
+                  "description": "APIVersion selects the supported workload API.",
+                  "enum": [
+                    "apps/v1"
+                  ],
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "Kind selects the supported workload kind.",
+                  "enum": [
+                    "Deployment"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name identifies the independently owned connector Deployment.",
+                  "maxLength": 253,
+                  "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
+                  "type": "string"
+                },
+                "namespace": {
+                  "description": "Namespace must be omitted or empty; scope is always the product's namespace.",
+                  "maxLength": 0,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "apiVersion",
+                "kind",
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "adapter",
+            "resourceRef"
+          ],
+          "type": "object"
+        },
+        "contractChecks": {
+          "description": "ContractChecks optionally require reachability of selected published contracts.",
+          "items": {
+            "additionalProperties": false,
+            "description": "ContractCheck binds a published output to an independently operated contract-probe Deployment.",
+            "properties": {
+              "output": {
+                "description": "Output selects the product's named output and its current contractUrl.",
+                "maxLength": 63,
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                "type": "string"
+              },
+              "resourceRef": {
+                "additionalProperties": false,
+                "description": "ResourceRef selects the same-namespace probe Deployment; no lifecycle ownership is granted.",
+                "properties": {
+                  "apiVersion": {
+                    "description": "APIVersion selects the supported workload API.",
+                    "enum": [
+                      "apps/v1"
+                    ],
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "Kind selects the supported workload kind.",
+                    "enum": [
+                      "Deployment"
+                    ],
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Name identifies the independently owned connector Deployment.",
+                    "maxLength": 253,
+                    "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
+                    "type": "string"
+                  },
+                  "namespace": {
+                    "description": "Namespace must be omitted or empty; scope is always the product's namespace.",
+                    "maxLength": 0,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "apiVersion",
+                  "kind",
+                  "name"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "output",
+              "resourceRef"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "description": {
+          "description": "Description states what data capability the product provides.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "documentationUrl": {
+          "description": "DocumentationURL points to current product documentation.",
+          "pattern": "^https://\\S+$",
+          "type": "string"
+        },
+        "id": {
+          "description": "ID is a stable URI for the product across clusters and deployments.",
+          "pattern": "^(https://\\S+|urn:[A-Za-z0-9][A-Za-z0-9:._-]+)$",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Inputs compose named output ports from other data products.",
+          "items": {
+            "additionalProperties": false,
+            "description": "InputPort declares a composed input from another data product.",
+            "properties": {
+              "contract": {
+                "additionalProperties": false,
+                "description": "Contract optionally requires a stable version and protocol from the producer.",
+                "properties": {
+                  "minimumVersion": {
+                    "description": "MinimumVersion accepts stable versions at least this new within the same major.\nMajor-zero contracts require an exact version match.",
+                    "maxLength": 64,
+                    "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                    "type": "string"
+                  },
+                  "protocol": {
+                    "description": "Protocol must match the selected output's declared contract family.",
+                    "enum": [
+                      "OpenAPI",
+                      "AsyncAPI",
+                      "GraphQL",
+                      "DCAT",
+                      "ArrowFlight"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "minimumVersion",
+                  "protocol"
+                ],
+                "type": "object"
+              },
+              "name": {
+                "description": "Name is unique within the consuming product.",
+                "maxLength": 63,
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                "type": "string"
+              },
+              "productRef": {
+                "additionalProperties": false,
+                "description": "ProductRef selects the producing data product and output port.",
+                "properties": {
+                  "name": {
+                    "description": "Name is the referenced DataProduct name.",
+                    "maxLength": 253,
+                    "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?)*$",
+                    "type": "string"
+                  },
+                  "namespace": {
+                    "description": "Namespace defaults to the consuming product's namespace.",
+                    "maxLength": 63,
+                    "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                    "type": "string"
+                  },
+                  "output": {
+                    "description": "Output names the referenced product's output port.",
+                    "maxLength": 63,
+                    "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "output"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "name",
+              "productRef"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Name is the human-readable product name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "outputs": {
+          "description": "Outputs are the product's published data interfaces.",
+          "items": {
+            "additionalProperties": false,
+            "description": "OutputPort publishes one stable, machine-readable data interface.",
+            "properties": {
+              "contractUrl": {
+                "description": "ContractURL is an HTTPS machine-readable OpenAPI, AsyncAPI, GraphQL schema,\nDCAT document, or Arrow Flight service description.",
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              "mediaType": {
+                "description": "MediaType documents the primary response or message representation.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name is unique within the product and is used by composed inputs.",
+                "maxLength": 63,
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                "type": "string"
+              },
+              "protocol": {
+                "description": "Protocol selects the contract family used by this interface.",
+                "enum": [
+                  "OpenAPI",
+                  "AsyncAPI",
+                  "GraphQL",
+                  "DCAT",
+                  "ArrowFlight"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "description": "URL is the HTTPS runtime endpoint consumers use.",
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contractUrl",
+              "name",
+              "protocol",
+              "url"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "owner": {
+          "additionalProperties": false,
+          "description": "Owner is accountable for availability, quality, and access decisions.",
+          "properties": {
+            "name": {
+              "description": "Name is the owner or team display name.",
+              "minLength": 1,
+              "type": "string"
+            },
+            "url": {
+              "description": "URL points to current ownership or support information.",
+              "pattern": "^https://\\S+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "source": {
+          "additionalProperties": false,
+          "description": "Source optionally requires a provisioned resource and its published connection Secret to be ready.",
+          "properties": {
+            "adapter": {
+              "description": "Adapter selects a versioned readiness contract.",
+              "enum": [
+                "crossplane/v1",
+                "cnpg/v1",
+                "percona-mongodb/v1",
+                "arangodb/v1",
+                "cnpg-hybrid/v1"
+              ],
+              "type": "string"
+            },
+            "connectionSecretRef": {
+              "additionalProperties": false,
+              "description": "ConnectionSecretRef names the connection contract. Only Secret metadata is requested.",
+              "properties": {
+                "name": {
+                  "description": "Name identifies the published connection Secret in the product's namespace.",
+                  "maxLength": 253,
+                  "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "engine": {
+              "additionalProperties": false,
+              "description": "Engine optionally selects a supported engine; omission retains the Crossplane contract.",
+              "properties": {
+                "apiVersion": {
+                  "description": "APIVersion identifies the provider selection contract.",
+                  "enum": [
+                    "engine-provider/v1"
+                  ],
+                  "type": "string"
+                },
+                "provider": {
+                  "description": "Provider describes the engine strategy; unsupported combinations are rejected.",
+                  "enum": [
+                    "native",
+                    "cnpg-hybrid"
+                  ],
+                  "type": "string"
+                },
+                "type": {
+                  "description": "Type describes the source's data model; support is constrained by the admission matrix.",
+                  "enum": [
+                    "sql",
+                    "document",
+                    "graph"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "apiVersion",
+                "provider",
+                "type"
+              ],
+              "type": "object"
+            },
+            "resourceRef": {
+              "additionalProperties": false,
+              "description": "ResourceRef points to the provisioner-owned resource; the controller never writes it.",
+              "properties": {
+                "apiVersion": {
+                  "description": "APIVersion selects a custom-resource API group and version; core resources are not provisioners.",
+                  "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?/[a-z][a-z0-9]*$",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "Kind is the provisioner's namespaced custom-resource kind.",
+                  "pattern": "^[A-Z][A-Za-z0-9]*$",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name identifies the provisioner-owned resource.",
+                  "maxLength": 253,
+                  "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "apiVersion",
+                "kind",
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "adapter",
+            "connectionSecretRef",
+            "resourceRef"
+          ],
+          "type": "object"
+        },
+        "version": {
+          "description": "Version is the product contract's semantic version.",
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "id",
+        "name",
+        "outputs",
+        "owner",
+        "version"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "KHoist DataProduct v1alpha1",
+  "type": "object"
+}
